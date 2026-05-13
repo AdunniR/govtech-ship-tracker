@@ -248,13 +248,11 @@ function renderTable() {
           data-placeholder="Item name">${escHtml(item.name)}</span>
       </td>
       <td class="px-4 py-3">
-        <div class="relative">
-          <button onclick="cycleStatus(${item.id})" title="Click to change status"
-            class="status-pill inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-semibold border ${pillClasses(item.status)} cursor-pointer whitespace-nowrap">
-            ${s.label}
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M5 7L1 3h8L5 7z"/></svg>
-          </button>
-        </div>
+        <select onchange="setStatus(${item.id}, this.value)"
+          class="status-pill text-xs font-semibold border rounded-sm px-2 py-1 cursor-pointer appearance-none pr-6 ${pillClasses(item.status)}"
+          style="background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%2210%22 viewBox=%220 0 10 10%22><path d=%22M5 7L1 3h8z%22 fill=%22currentColor%22/></svg>');background-repeat:no-repeat;background-position:right 6px center;">
+          ${Object.entries(STATUSES).map(([val, cfg]) => `<option value="${val}" ${item.status === val ? 'selected' : ''}>${cfg.label}</option>`).join('')}
+        </select>
       </td>
       <td class="px-4 py-3 text-bb-mid-grey-00">
         <span contenteditable="true" class="editable-note block min-w-[6rem] outline-none rounded px-1 -ml-1 focus:bg-bb-yellow-40 focus:ring-2 focus:ring-bb-yellow-00"
@@ -279,13 +277,10 @@ function renderTable() {
 }
 
 // ── Mutations ───────────────────────────────────────────────────
-const STATUS_ORDER = ['live', 'in-progress', 'done', 'blocked'];
-
-function cycleStatus(id) {
+function setStatus(id, value) {
   const item = items.find(i => i.id === id);
-  if (!item) return;
-  const idx = STATUS_ORDER.indexOf(item.status);
-  item.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+  if (!item || item.status === value) return;
+  item.status = value;
   save();
   render();
 }
